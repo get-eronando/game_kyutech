@@ -1,0 +1,38 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+src=Path(__file__).with_name('index.html').read_text()
+mock='''<script>const mockGL=new Proxy({}, {get(t,p){if(p==='getShaderParameter'||p==='getProgramParameter')return ()=>true;if(p==='getUniformLocation'||p==='createBuffer'||p==='createShader'||p==='createProgram')return ()=>({});return ()=>{};}});const ctx=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?mockGL:ctx.call(this,t,...a)};window.requestAnimationFrame=()=>0;</script>'''
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=b.new_page(viewport={'width':1280,'height':720});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(src.replace('<script>\n\'use strict\';',mock+"<script>\n'use strict';"));print('init',page.evaluate('KyutechGame.state()'),page.evaluate('KyutechGame.geometry'));page.locator('input[value=female]').check(force=True);assert page.evaluate('avatar')=='female';page.click('#start')
+ checks=page.evaluate('''()=>{function clear(r){return r.length>1&&r.every((p,i)=>!i?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,k)=>k/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))));}return siteEdges.map(([a,b])=>{let r=edgeRoute(a,b);return {a,b,clear:clear(r),route:r}})}''');print('routes',checks);assert all(c['clear'] for c in checks)
+ assert page.evaluate('cars.length===11 && layout.doors.length===3 && plants.filter(p=>p[0]===8).length===4 && canMove(-10,-24) && !canMove(7,-20) && !canMove(13,-19)')
+ assert page.evaluate('Object.values(exploration).every(t=>canMove(t.x,t.z))')
+ assert page.evaluate('findRoute(17.8,-12.9,38,-17).length>1 && findRoute(38,-17,47,2.2).length>1')
+ assert page.evaluate('Object.values(guideDest).every(d=>siteGuide(-5,39,d).length>1)')
+ for name in ['W','E']:
+  page.evaluate('''id=>{let d=layout.doors.find(q=>q.id===id);player.x=d.ax;player.z=d.az;interact()}''',name)
+  assert 'interior not mapped' in page.locator('#toast').inner_text()
+ page.evaluate('player.x=-5;player.z=39')
+ page.evaluate('keys.w=true; time=1000; frameLoop(1040); keys.w=false;');assert page.evaluate('player.z<39')
+ # Steering and auto-follow, both directions, crossing the ±pi boundary, with no mouse.
+ for key,sign in [('d',1),('a',-1)]:
+  a=page.evaluate('player.a');page.evaluate("""k=>{keys[k]=true;for(let i=0;i<12;i++)frameLoop(time+40);keys[k]=false;for(let i=0;i<15;i++)frameLoop(time+40)}""",key)
+  assert page.evaluate('([a,s])=>wrapAngle(player.a-a)*s>0.9 && Math.abs(wrapAngle(yaw-player.a))<.015',[a,sign])
+ page.evaluate('player.a=3.1;yaw=3.1;keys.d=true;for(let i=0;i<5;i++)frameLoop(time+40);keys.d=false;for(let i=0;i<15;i++)frameLoop(time+40)');assert page.evaluate('player.a<0 && Math.abs(wrapAngle(yaw-player.a))<.015')
+ page.evaluate('player.a=0;yaw=0;orbit=1.5;for(let i=0;i<30;i++)frameLoop(time+40)');assert page.evaluate('Math.abs(orbit)<.001 && Math.abs(yaw)<.005')
+ page.evaluate('keys.w=true;keys.d=true;let sx=player.x;for(let i=0;i<10;i++)frameLoop(time+40);keys={};');assert page.evaluate('player.x>sx && player.a>0 && gait>0')
+ page.evaluate('switchView()');assert page.evaluate('first && yaw===player.a');page.evaluate('switchView()');assert page.evaluate('!first && yaw===player.a')
+ # Actual procedural mesh generation for both profiles and walk/run/idle.
+ models=page.evaluate("""()=>Object.keys(avatarProfiles).map(g=>[g,...[0,1].flatMap(t=>[false,true].map(run=>{verts=[];student(0,0,.9,1.2,t,run,g);return {vertices:verts.length/10,finite:verts.every(Number.isFinite)};}))])""");print('student meshes',models);assert all(v['finite'] and v['vertices']>1000 for m in models for v in m[1:])
+ page.click('#pause');page.locator('input[value=male]').check(force=True);assert page.evaluate('avatar')=='male';page.click('#start');assert page.evaluate('avatar')=='male'
+ assert page.evaluate("npcs.filter(n=>n.gender==='male').length===2 && npcs.filter(n=>n.gender==='female').length===2")
+ print('camera and avatar checks passed; 4 NPCs use student models')
+ page.click('#planButton');page.locator('#sitePlan').screenshot(path=str(Path(__file__).with_name('site-plan.png')));page.select_option('#photoChoice','sketch');assert page.locator('#photoRef').is_visible();page.click('#closePlan')
+ for i in range(5):
+  if i==3:page.evaluate('player.x=300;player.z=9.8;interact()');assert page.evaluate('zone')=='out'
+  assert page.evaluate('canMove(target().x,target().z)'),page.evaluate('target()')
+  page.evaluate('player.x=target().x;player.z=target().z;interact()');assert page.evaluate('talk')
+  if i==2:page.locator('#dialogOptions button').nth(1).click();assert page.evaluate('stage')==2
+  page.locator('#dialogOptions button').first.click()
+ assert page.evaluate('finished && money===24250 && stage===5');print('missions passed',errors);assert not errors
+ b.close()
