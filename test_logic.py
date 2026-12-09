@@ -15,7 +15,12 @@ with sync_playwright() as p:
  assert page.evaluate('door1Geometry.length>0 && door1Geometry.every(Number.isFinite)')
  indoor_routes=page.evaluate('''()=>Object.entries(d1Spots).map(([k,v])=>{let r=findRoute(player.x,player.z,v.x,v.z);return {name:k,safe:r.length>1&&r.every((p,i)=>i===0?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,j)=>j/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))))}})''')
  print('Door 1 routes',indoor_routes);assert all(q['safe'] for q in indoor_routes)
- assert page.evaluate('!canMove(408,2.5) && !canMove(389,-.1) && !canMove(403.5,5.1)')
+ # Check orientation from the actual entry heading, not from a fixed map label.
+ assert page.evaluate("""()=>{const left=[-Math.cos(player.a),-Math.sin(player.a)],right=left.map(v=>-v);let side=(p,v)=>(p.x-403)*v[0]+p.z*v[1];return side(d1Spots.lift,left)>4 && side(d1Spots.stairs,left)>4 && side(d1Spots.hall,right)>15 && d1Spots.lift.z===d1Spots.stairs.z && d1Spots.lift.x<403 && d1Spots.stairs.x>403}""")
+ assert page.evaluate('!canMove(399.8,0) && !canMove(400.1,5) && !canMove(408,5)')
+ assert page.evaluate("""()=>{function clear(r){return r.length>1&&r.every((p,i)=>!i?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,k)=>k/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))));}return clear(findRoute(d1Spots.lift.x,d1Spots.lift.z,d1Spots.stairs.x,d1Spots.stairs.z)) && clear(findRoute(d1Spots.stairs.x,d1Spots.stairs.z,d1Spots.hall.x,d1Spots.hall.z))}""")
+ # Older v9.0 interior saves migrate to the vestibule without changing mission progress.
+ assert page.evaluate("""()=>{save();let key='kyutech3d-sketch-v6',d=JSON.parse(localStorage.getItem(key));delete d.d1LayoutVersion;d.player.x=390;d.player.z=1.6;localStorage.setItem(key,JSON.stringify(d));return load()&&zone==='door1'&&player.x===408.05&&player.z===0&&stage===d.stage&&money===d.money}""")
  page.select_option('#navSelect','d1-hall')
  assert page.evaluate("d1Destination==='hall'")
  page.evaluate('frameLoop(1000);frameLoop(1040)')
