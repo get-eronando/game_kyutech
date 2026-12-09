@@ -17,7 +17,15 @@ with sync_playwright() as p:
  print('Door 1 routes',indoor_routes);assert all(q['safe'] for q in indoor_routes)
  # Check orientation from the actual entry heading, not from a fixed map label.
  assert page.evaluate("""()=>{const left=[-Math.cos(player.a),-Math.sin(player.a)],right=left.map(v=>-v);let side=(p,v)=>(p.x-403)*v[0]+p.z*v[1];return side(d1Spots.lift,left)>4 && side(d1Spots.stairs,left)>4 && side(d1Spots.hall,right)>15 && d1Spots.lift.z===d1Spots.stairs.z && d1Spots.lift.x<403 && d1Spots.stairs.x>403}""")
- assert page.evaluate('!canMove(399.8,0) && !canMove(400.1,5) && !canMove(408,5)')
+ assert page.evaluate('canMove(399.8,0) && canMove(397.5,0) && !canMove(399.8,1.8) && !canMove(396.3,0) && !canMove(400.1,5) && !canMove(408,5)')
+ assert page.evaluate("d1Spots.toilet.x<400 && d1Spots.toilet.z===0")
+ page.select_option('#navSelect','d1-toilet')
+ assert page.evaluate("d1Destination==='toilet'")
+ page.evaluate("player.x=d1Spots.toilet.x;player.z=d1Spots.toilet.z;interact();ui()")
+ assert 'restroom interior not mapped' in page.locator('#toast').inner_text()
+ assert 'TOILET ACCESS' in page.locator('#location').inner_text()
+ assert page.evaluate("""()=>{save();zone='out';return load()&&zone==='door1'&&player.x===d1Spots.toilet.x&&stage===0}""")
+ page.evaluate('player.x=408.05;player.z=0')
  assert page.evaluate("""()=>{function clear(r){return r.length>1&&r.every((p,i)=>!i?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,k)=>k/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))));}return clear(findRoute(d1Spots.lift.x,d1Spots.lift.z,d1Spots.stairs.x,d1Spots.stairs.z)) && clear(findRoute(d1Spots.stairs.x,d1Spots.stairs.z,d1Spots.hall.x,d1Spots.hall.z))}""")
  # Older v9.0 interior saves migrate to the vestibule without changing mission progress.
  assert page.evaluate("""()=>{save();let key='kyutech3d-sketch-v6',d=JSON.parse(localStorage.getItem(key));delete d.d1LayoutVersion;d.player.x=390;d.player.z=1.6;localStorage.setItem(key,JSON.stringify(d));return load()&&zone==='door1'&&player.x===408.05&&player.z===0&&stage===d.stage&&money===d.money}""")
