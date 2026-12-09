@@ -1,8 +1,20 @@
-# KYUTECH LIFE 3D — Door 1 Interior v9.0
+# KYUTECH LIFE 3D — Door 1 Interior v9.1
 
 Open `index.html` in a browser supporting WebGL 2. This game is self-contained and works offline. No install or external assets are required.
 
-## Door 1 — v9.0
+## Door 1 — v9.1: corrected layout
+The user clarified the orientation from the entering player's viewpoint. After walking straight through the vestibule, the player reaches a T junction:
+- **Left:** elevator and staircase in the same lobby, directly facing each other across the lobby.
+- **Right:** long corridor, perpendicular to the entry direction.
+- Straight ahead: wall; no corridor continuation.
+
+The elevator, stair and corridor meshes, wall openings, collision geometry, navigation targets, minimap and arrival-oriented interior plan were updated together. Existing Door 1 interior saves from v9.0 migrate to the vestibule while preserving character and academic progress. New interior saves preserve position normally.
+
+Validation of v9.1: executed the actual game JavaScript with mocked DOM/WebGL; checked finite mesh coordinates, direction relative to entry heading, aligned opposing elevator and stair positions, wall and stair collision, all five interior routes plus inter-branch navigation, save/reload and migration, return through Door 1, all 12 exterior connections and five academic missions. All checks passed. The Playwright test file was updated; full real-browser/GPU rendering and end-to-end Playwright execution remain unverified.
+
+The relative layout follows the user's directions. Exact dimensions and unobserved details are estimated; elevator travel and upper-floor stairs are not implemented.
+
+## Door 1 — v9.0 (original reconstruction; layout superseded by v9.1)
 - Follow the covered bicycle parking aisle to the west-side Door 1 and press E to enter. Walk through the glass vestibule to the lift lobby, stair alcove or long corridor. Return to the vestibule and press E near the exterior threshold to go back to campus.
 - The nine interior photos supplied by the user were used as visual references: automatic sliding entrance, open inner glazed doors, green and gray mats, orange-trimmed elevator, wall notices, fire cabinet, brown door, navy stairs and wood handrail, and a long corridor with repeated doors.
 - Choose a local destination using the minimap dropdown. M opens a separate ground-floor schematic. The academic mission state and selected character are preserved on entry and exit.
