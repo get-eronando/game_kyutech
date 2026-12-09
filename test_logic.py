@@ -16,8 +16,8 @@ with sync_playwright() as p:
  indoor_routes=page.evaluate('''()=>Object.entries(d1Spots).map(([k,v])=>{let r=findRoute(player.x,player.z,v.x,v.z);return {name:k,safe:r.length>1&&r.every((p,i)=>i===0?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,j)=>j/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))))}})''')
  print('Door 1 routes',indoor_routes);assert all(q['safe'] for q in indoor_routes)
  # Check orientation from the actual entry heading, not from a fixed map label.
- assert page.evaluate("""()=>{const left=[-Math.cos(player.a),-Math.sin(player.a)],right=left.map(v=>-v);let side=(p,v)=>(p.x-403)*v[0]+p.z*v[1];return side(d1Spots.lift,left)>4 && side(d1Spots.stairs,left)>4 && side(d1Spots.hall,right)>15 && d1Spots.lift.z===d1Spots.stairs.z && d1Spots.lift.x<403 && d1Spots.stairs.x>403}""")
- assert page.evaluate('canMove(399.8,0) && canMove(397.5,0) && !canMove(399.8,1.8) && !canMove(396.3,0) && !canMove(400.1,5) && !canMove(408,5)')
+ assert page.evaluate("""()=>{const left=[-Math.cos(player.a),-Math.sin(player.a)],right=left.map(v=>-v);let side=(p,v)=>(p.x-403)*v[0]+p.z*v[1];return side(d1Spots.lift,left)>4 && side(d1Spots.stairs,left)>4 && side(d1Spots.hall,right)>15 && d1Spots.lift.z===d1Spots.stairs.z && d1Spots.lift.x>403 && d1Spots.stairs.x<400}""")
+ assert page.evaluate('canMove(399.8,0) && canMove(397.5,0) && !canMove(399.8,1.8) && !canMove(396.3,0) && canMove(400,5) && canMove(399.4,5) && !canMove(398,5) && !canMove(406.1,5) && !canMove(408,5)')
  assert page.evaluate("d1Spots.toilet.x<400 && d1Spots.toilet.z===0")
  page.select_option('#navSelect','d1-toilet')
  assert page.evaluate("d1Destination==='toilet'")
@@ -25,6 +25,13 @@ with sync_playwright() as p:
  assert 'restroom interior not mapped' in page.locator('#toast').inner_text()
  assert 'TOILET ACCESS' in page.locator('#location').inner_text()
  assert page.evaluate("""()=>{save();zone='out';return load()&&zone==='door1'&&player.x===d1Spots.toilet.x&&stage===0}""")
+ # v9.3: geometry, stair alcove opening and old-save compatibility.
+ assert page.evaluate("d1Rooms.some(r=>r.label==='Stair alcove' && r.x===398.3 && r.z===5)")
+ assert page.evaluate("""()=>{let k='kyutech3d-sketch-v6';save();let d=JSON.parse(localStorage.getItem(k));d.d1LayoutVersion=2;localStorage.setItem(k,JSON.stringify(d));return load()&&player.x===d1Spots.toilet.x}""")
+ assert page.evaluate("""()=>{let k='kyutech3d-sketch-v6';let d=JSON.parse(localStorage.getItem(k));d.player.x=407.5;d.player.z=5;localStorage.setItem(k,JSON.stringify(d));return load()&&player.x===408.05&&player.z===0&&stage===d.stage}""")
+ page.evaluate("player.x=d1Spots.stairs.x;player.z=d1Spots.stairs.z;interact();ui()")
+ assert 'ground-floor reconstruction only' in page.locator('#toast').inner_text()
+ assert 'STAIRCASE' in page.locator('#location').inner_text()
  page.evaluate('player.x=408.05;player.z=0')
  assert page.evaluate("""()=>{function clear(r){return r.length>1&&r.every((p,i)=>!i?canMove(...p):Array.from({length:Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)+1},(_,k)=>k/(Math.ceil(Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1])*16)||1)).every(t=>canMove(lerp(r[i-1][0],p[0],t),lerp(r[i-1][1],p[1],t))));}return clear(findRoute(d1Spots.lift.x,d1Spots.lift.z,d1Spots.stairs.x,d1Spots.stairs.z)) && clear(findRoute(d1Spots.stairs.x,d1Spots.stairs.z,d1Spots.hall.x,d1Spots.hall.z))}""")
  # Older v9.0 interior saves migrate to the vestibule without changing mission progress.
