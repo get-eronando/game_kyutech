@@ -1,6 +1,12 @@
-# KYUTECH LIFE 3D — Door 1 Interior v9.2
+# KYUTECH LIFE 3D — Door 1 Interior v9.3
 
 Open `index.html` in a browser supporting WebGL 2. This game is self-contained and works offline. No install or external assets are required.
+
+## Door 1 — v9.3: swap elevator and staircase
+- After the vestibule, straight ahead remains the toilet and right remains the long corridor. In the left branch, the staircase now occupies the far wall (away from the vestibule), and the elevator occupies the opposite wall (toward the vestibule).
+- Rotated and relocated both physical meshes, moved the stair alcove and opening, closed the former stair opening, and updated collision, navigation targets, mats, minimap labels and the interior location HUD.
+- Existing safe v9.1/v9.2 save positions remain valid; positions obstructed by the change return to the vestibule without losing mission progress.
+- Executed actual game JS under mocked DOM/WebGL: all six interior routes, cross-branch navigation, collision, lift/stair interactions, save migration, 12 exterior connections and five academic missions passed. Exterior and lab mesh signatures, other interior targets, campus layout and mission data matched v9.2. Updated Playwright assertions, but the full browser suite and GPU rendering were not run. Dimensions remain estimates; floor travel and restroom interiors remain unimplemented.
 
 ## Door 1 — v9.2: straight-ahead toilet
 - The user clarified that straight ahead after the vestibule is the toilet, not a wall. Only this entrance area has been revised: an open, walkable approach with white door fronts and a WC sign, a sixth interior navigation destination, and updated minimap, site plan and location label.
