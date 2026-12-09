@@ -1,8 +1,15 @@
-# KYUTECH LIFE 3D — Anime Students v8.0
+# KYUTECH LIFE 3D — Door 1 Interior v9.0
 
 Open `index.html` in a browser supporting WebGL 2. This game is self-contained and works offline. No install or external assets are required.
 
-## Changes from v7.0
+## Door 1 — v9.0
+- Follow the covered bicycle parking aisle to the west-side Door 1 and press E to enter. Walk through the glass vestibule to the lift lobby, stair alcove or long corridor. Return to the vestibule and press E near the exterior threshold to go back to campus.
+- The nine interior photos supplied by the user were used as visual references: automatic sliding entrance, open inner glazed doors, green and gray mats, orange-trimmed elevator, wall notices, fire cabinet, brown door, navy stairs and wood handrail, and a long corridor with repeated doors.
+- Choose a local destination using the minimap dropdown. M opens a separate ground-floor schematic. The academic mission state and selected character are preserved on entry and exit.
+- This is an approximate ground-floor scene with a portal transition; the dimensions and relative orientation of interior branches are not surveyed. Elevator travel, ascending the stairs, and rooms behind closed doors are not implemented. Door 2 and the original Tower entrance/laboratory remain as before. The new reference photos themselves are not redistributed.
+- Verification: JavaScript syntax compiled, Door 1 generated 15,948 finite mesh vertices before the final exterior-only refinement, all five interior routes were sampled for collision clearance, the Door 1 round trip preserved mission state, and all 12 exterior connections passed in a mocked WebGL/DOM harness. The Playwright regression suite is updated; it has not been rerun end-to-end in a browser for v9.0. Actual WebGL rendering has not been validated.
+
+## Changes from v7.0 to v8.0
 - Male player: white hoodie, dark swept hair, gray-blue eyes, navy trousers and wristband.
 - Female player: long brown hair, blue eyes, white shirt and blue tie, blue backpack and held yellow book.
 - The four outdoor walking NPCs use the same two student meshes (two male, two female); routes and speeds unchanged. The indoor lab student also uses the new female mesh; the stationary professor remains unchanged.
