@@ -1,8 +1,14 @@
-# KYUTECH LIFE 3D — Door 1 Interior v9.1
+# KYUTECH LIFE 3D — Door 1 Interior v9.2
 
 Open `index.html` in a browser supporting WebGL 2. This game is self-contained and works offline. No install or external assets are required.
 
-## Door 1 — v9.1: corrected layout
+## Door 1 — v9.2: straight-ahead toilet
+- The user clarified that straight ahead after the vestibule is the toilet, not a wall. Only this entrance area has been revised: an open, walkable approach with white door fronts and a WC sign, a sixth interior navigation destination, and updated minimap, site plan and location label.
+- Left elevator and facing staircase, right corridor, exterior geometry, lab geometry, existing navigation targets and academic missions remain unchanged. The WC approach dimensions and signs are approximate; the actual restroom interior behind the doors is not reconstructed because its layout is not supplied.
+- v9.1 saves remain compatible. New saves inside the toilet approach also reload normally.
+- Validation with actual game JavaScript under mocked DOM/WebGL: finite geometry; straight-ahead access; surrounding collision; all six interior routes and four toilet-to-existing-destination routes; interaction; save/reload; exit; all 12 exterior routes and five missions. Compared exterior and laboratory mesh hashes, existing interior destinations, exterior layout and mission data against v9.1: identical. Real GPU rendering and the full Playwright suite have not been run for v9.2.
+
+## Door 1 — v9.1: corrected layout (straight-ahead wall superseded in v9.2)
 The user clarified the orientation from the entering player's viewpoint. After walking straight through the vestibule, the player reaches a T junction:
 - **Left:** elevator and staircase in the same lobby, directly facing each other across the lobby.
 - **Right:** long corridor, perpendicular to the entry direction.
